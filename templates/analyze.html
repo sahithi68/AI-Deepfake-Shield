@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Analyze Media — DeepGuard Forensics{% endblock %}
+
+{% block content %}
+<div class="analyze-page container">
+    <div class="page-header text-center">
+        <div class="demo-mode-badge">DEMO MODE • Development / Testing Only</div>
+        <h1 class="page-title">Digital Media Forensic Console</h1>
+        <p class="page-subtitle">Upload digital images, video recordings, or audio clips for automated deepfake & impersonation evaluation.</p>
+    </div>
+
+    <div class="analyze-grid">
+        <!-- Main Dropzone & Upload Card -->
+        <div class="upload-card">
+            <form id="forensicUploadForm" enctype="multipart/form-data">
+                <div class="dropzone" id="mediaDropzone">
+                    <input type="file" id="fileInput" name="media_file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.avi,.mkv,.webm,.wav,.mp3,.m4a" class="file-input-hidden">
+                    
+                    <div class="dropzone-content" id="dropzoneContent">
+                        <div class="upload-icon-pulse">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0066FF" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <h3>Drag & Drop Media File Here</h3>
+                        <p class="text-muted">or click to browse filesystem</p>
+                        <div class="supported-formats">
+                            <span>IMAGE (JPG, PNG, WEBP)</span> • <span>VIDEO (MP4, MOV, AVI)</span> • <span>AUDIO (WAV, MP3, M4A)</span>
+                        </div>
+                    </div>
+
+                    <!-- File Selected Preview Card -->
+                    <div class="file-preview-card hidden" id="filePreviewCard">
+                        <div class="preview-icon" id="previewIcon">📁</div>
+                        <div class="preview-info">
+                            <h4 id="previewFilename">filename.jpg</h4>
+                            <div class="preview-meta">
+                                <span id="previewSize">0 MB</span> • <span id="previewType" class="badge-type">IMAGE</span>
+                            </div>
+                            <div class="status-pill text-cyan">Ready for forensic analysis</div>
+                        </div>
+                        <button type="button" class="btn-icon" id="removeFileBtn" title="Remove file">&times;</button>
+                    </div>
+                </div>
+
+                <!-- Optional Context Input -->
+                <div class="context-box">
+                    <label for="targetIdentityInput" class="form-label">
+                        Whose identity may be impersonated? <span class="text-muted">(Optional context for identity risk assessment)</span>
+                    </label>
+                    <input type="text" id="targetIdentityInput" name="target_identity" class="form-input" placeholder="e.g. CEO John Doe, Public Figure, OR type 'Business Promotion / Marketing Ad'">
+                </div>
+
+                <div class="form-actions text-center" style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <button type="submit" class="btn btn-primary btn-lg" id="startAnalysisBtn" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        Run Forensic Analysis
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-lg" id="runSampleBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        Run Sample Demo Scan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forensic Pipeline Progress Visualizer Modal / Panel (Hidden by default) -->
+    <div class="pipeline-panel hidden" id="pipelinePanel">
+        <div class="pipeline-card">
+            <h3>Forensic Execution Pipeline</h3>
+            <p class="pipeline-subtitle">Processing binary byte stream through DeepGuard detection modules...</p>
+            
+            <div class="pipeline-steps">
+                <div class="step-item" id="stepUpload">
+                    <div class="step-dot">1</div>
+                    <div class="step-label">UPLOAD</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepPreprocess">
+                    <div class="step-dot">2</div>
+                    <div class="step-label">PREPROCESS</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepFeature">
+                    <div class="step-dot">3</div>
+                    <div class="step-label">FEATURE EXTRACTION</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepAI">
+                    <div class="step-dot">4</div>
+                    <div class="step-label">AI ANALYSIS</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepRisk">
+                    <div class="step-dot">5</div>
+                    <div class="step-label">RISK ASSESSMENT</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepEvidence">
+                    <div class="step-dot">6</div>
+                    <div class="step-label">EVIDENCE VERIFICATION</div>
+                </div>
+            </div>
+
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="pipelineProgressBar"></div>
+            </div>
+            <div class="pipeline-status-text" id="pipelineStatusText">Initializing secure payload upload...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyzer.js') }}"></script>
+{% endblock %}

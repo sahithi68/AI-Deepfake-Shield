@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Evidence Integrity Ledger — DeepGuard{% endblock %}
+
+{% block content %}
+<div class="evidence-page container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Cryptographic Evidence Chain</h1>
+            <p class="page-subtitle">Immutable SHA-256 digital evidence ledger preserving chain of custody for SIH 2026 forensics.</p>
+        </div>
+    </div>
+
+    <div class="evidence-banner">
+        <div class="banner-icon">🔒</div>
+        <div class="banner-text">
+            <h3>Tamper-Proof Digital Media Preservation</h3>
+            <p>Every file uploaded to DeepGuard is immediately hashed using SHA-256 before any forensic processing. Original bytes are maintained in isolation without re-encoding.</p>
+        </div>
+    </div>
+
+    <div class="table-card">
+        {% if not records %}
+        <div class="empty-state">
+            <h3>No evidence items logged</h3>
+            <p>Uploaded media files will be assigned a unique Evidence ID and cryptographic hash.</p>
+        </div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Evidence ID</th>
+                        <th>Original Filename</th>
+                        <th>File Size</th>
+                        <th>SHA-256 Hash Digest</th>
+                        <th>Timestamp</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td><code>{{ rec.evidence_id }}</code></td>
+                        <td>{{ rec.filename }}</td>
+                        <td>{{ rec.file_size }}</td>
+                        <td><code class="hash-snippet">{{ rec.sha256 }}</code></td>
+                        <td>{{ rec.created_at }}</td>
+                        <td><span class="status-verified">✓ SEALED</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

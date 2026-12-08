@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Dashboard — DeepGuard{% endblock %}
+
+{% block content %}
+<div class="dashboard-page container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Forensic Security Dashboard</h1>
+            <p class="page-subtitle">Real-time aggregate analytics from recorded evidence database</p>
+        </div>
+        <div>
+            <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+                + New Analysis
+            </a>
+        </div>
+    </div>
+
+    <!-- Quantitative Stat Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="m-card-icon text-blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="m-card-data">
+                <span class="m-card-value">{{ stats.total }}</span>
+                <span class="m-card-label">Total Analyses</span>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="m-card-icon text-red">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="m-card-data">
+                <span class="m-card-value text-red">{{ stats.manipulated }}</span>
+                <span class="m-card-label">Manipulated Media</span>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="m-card-icon text-orange">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="m-card-data">
+                <span class="m-card-value text-orange">{{ stats.high_risk }}</span>
+                <span class="m-card-label">High / Critical Cases</span>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="m-card-icon text-cyan">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+            <div class="m-card-data">
+                <span class="m-card-value text-cyan">{{ stats.evidence_records }}</span>
+                <span class="m-card-label">Evidence Records</span>
+            </div>
+        </div>
+    </div>
+
+    {% if stats.total == 0 %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        </div>
+        <h3>No analysis records yet</h3>
+        <p>Start your first forensic analysis to populate the security dashboard with real telemetry.</p>
+        <a href="{{ url_for('analyze') }}" class="btn btn-primary">Start Analysis</a>
+    </div>
+    {% else %}
+    <!-- Charts Section -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 class="chart-title">Risk Level Distribution</h3>
+            <div class="chart-container">
+                <canvas id="riskDistChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="chart-title">Media Category Breakdown</h3>
+            <div class="chart-container">
+                <canvas id="mediaDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Table -->
+    <div class="table-card">
+        <div class="card-header">
+            <h3>Recent Forensic Telemetry</h3>
+            <a href="{{ url_for('history') }}" class="link-btn">View All History &rarr;</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Evidence ID</th>
+                        <th>Filename</th>
+                        <th>Type</th>
+                        <th>Prediction</th>
+                        <th>Risk Score</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in stats.recent_activity %}
+                    <tr>
+                        <td><code>{{ rec.evidence_id }}</code></td>
+                        <td>{{ rec.filename }}</td>
+                        <td><span class="type-badge">{{ rec.media_type|upper }}</span></td>
+                        <td>
+                            <span class="pred-badge pred-{{ rec.prediction|lower }}">{{ rec.prediction }}</span>
+                        </td>
+                        <td>
+                            <span class="risk-pill risk-{{ rec.risk_level|lower }}">{{ rec.risk_score }} / 100 ({{ rec.risk_level }})</span>
+                        </td>
+                        <td>{{ rec.created_at }}</td>
+                        <td>
+                            <a href="{{ url_for('result_page', evidence_id=rec.evidence_id) }}" class="btn-sm">View Report</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if stats.total > 0 %}
+<script>
+    window.dashboardData = {
+        riskDist: {{ stats.risk_distribution | tojson }},
+        mediaDist: {{ stats.media_distribution | tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
+{% endblock %}

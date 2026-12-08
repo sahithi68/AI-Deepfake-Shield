@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis History Ledger — DeepGuard{% endblock %}
+
+{% block content %}
+<div class="history-page container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Analysis History Ledger</h1>
+            <p class="page-subtitle">Search, filter, and inspect previously recorded digital evidence files.</p>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="filter-card">
+        <form method="GET" action="{{ url_for('history') }}" class="filter-form">
+            <div class="search-input-group">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search by Filename, Evidence ID, or Prediction..." class="form-input">
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </div>
+
+            <div class="filter-pills">
+                <span class="filter-label">Media Type:</span>
+                <a href="{{ url_for('history', media='all', risk=current_risk, q=search_query) }}" class="pill-btn {% if current_media == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('history', media='image', risk=current_risk, q=search_query) }}" class="pill-btn {% if current_media == 'image' %}active{% endif %}">Images</a>
+                <a href="{{ url_for('history', media='video', risk=current_risk, q=search_query) }}" class="pill-btn {% if current_media == 'video' %}active{% endif %}">Videos</a>
+                <a href="{{ url_for('history', media='audio', risk=current_risk, q=search_query) }}" class="pill-btn {% if current_media == 'audio' %}active{% endif %}">Audio</a>
+
+                <span class="filter-label space-left">Risk Filter:</span>
+                <a href="{{ url_for('history', media=current_media, risk='all', q=search_query) }}" class="pill-btn {% if current_risk == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('history', media=current_media, risk='high', q=search_query) }}" class="pill-btn {% if current_risk == 'high' %}active{% endif %}">High Risk</a>
+                <a href="{{ url_for('history', media=current_media, risk='critical', q=search_query) }}" class="pill-btn {% if current_risk == 'critical' %}active{% endif %}">Critical Risk</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- History Table -->
+    <div class="table-card">
+        {% if not records %}
+        <div class="empty-state">
+            <h3>No matching forensic records found</h3>
+            <p>Try adjusting your search query or clear active filters.</p>
+            <a href="{{ url_for('history') }}" class="btn btn-secondary">Reset Filters</a>
+        </div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Evidence ID</th>
+                        <th>Filename</th>
+                        <th>Media Type</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Risk Score</th>
+                        <th>Analysis Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td><code>{{ rec.evidence_id }}</code></td>
+                        <td>{{ rec.filename }}</td>
+                        <td><span class="type-badge">{{ rec.media_type|upper }}</span></td>
+                        <td><span class="pred-badge pred-{{ rec.prediction|lower }}">{{ rec.prediction }}</span></td>
+                        <td>{{ rec.confidence }}%</td>
+                        <td>
+                            <span class="risk-pill risk-{{ rec.risk_level|lower }}">{{ rec.risk_score }} / 100 ({{ rec.risk_level }})</span>
+                        </td>
+                        <td>{{ rec.created_at }}</td>
+                        <td class="action-cell">
+                            <a href="{{ url_for('result_page', evidence_id=rec.evidence_id) }}" class="btn-sm">View Report</a>
+                            <a href="{{ url_for('download_report', evidence_id=rec.evidence_id) }}" class="btn-sm btn-outline">PDF</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

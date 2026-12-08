@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Forensic Report {{ analysis.evidence_id }} — DeepGuard{% endblock %}
+
+{% block content %}
+<div class="result-page container">
+    <!-- Header Banner -->
+    <div class="result-top-banner">
+        <div class="banner-badge">ANALYSIS COMPLETE</div>
+        <h1 class="evidence-title">Evidence Record: <code>{{ analysis.evidence_id }}</code></h1>
+        <p class="text-muted">Analyzed on {{ analysis.created_at }} • SHA-256 Verified</p>
+    </div>
+
+    <!-- Final Assessment Summary Box (Verdict, AI Status, Risk Score %, Key Frame & Face Metrics) -->
+    <div class="assessment-card" style="border: 2px solid {% if analysis.details and analysis.details.verdict_label == 'RISKY' or analysis.risk_score >= 50 %}var(--risk-critical){% else %}var(--risk-low){% endif %};">
+        
+        <!-- Top Highlight Bar: VERDICT & AI AUTHENTICITY STATUS -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-sub); text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.5px;">Final Assessment Verdict</span>
+                <div style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-main); color: {% if analysis.details and analysis.details.verdict_label == 'RISKY' or analysis.risk_score >= 50 %}var(--risk-critical){% else %}var(--risk-low){% endif %};">
+                    {% if analysis.details and analysis.details.verdict_label %}
+                        VERDICT: {{ analysis.details.verdict_label }}
+                    {% else %}
+                        VERDICT: {% if analysis.risk_score >= 50 %}RISKY{% else %}NOT RISKY{% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <span style="font-size: 0.8rem; color: var(--text-sub); text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.5px;">AI Authenticity Status</span>
+                <div style="font-size: 1.4rem; font-weight: 700; font-family: var(--font-mono); color: {% if analysis.prediction in ['MANIPULATED', 'SYNTHETIC'] %}var(--risk-critical){% else %}var(--risk-low){% endif %};">
+                    {% if analysis.details and analysis.details.ai_status_text %}
+                        {{ analysis.details.ai_status_text }}
+                    {% else %}
+                        {% if analysis.prediction in ['MANIPULATED', 'SYNTHETIC'] %}AI GENERATED MEDIA{% else %}AUTHENTIC / HUMAN MEDIA{% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="assessment-grid">
+            <!-- Left Column: Prediction & Method -->
+            <div class="assessment-main">
+                <div class="assessment-label">PREDICTION CLASSIFICATION</div>
+                <div class="prediction-title pred-{{ analysis.prediction|lower }}">
+                    {{ analysis.prediction }}
+                </div>
+                <div class="confidence-tag">
+                    {{ analysis.confidence }}% CONFIDENCE
+                </div>
+                <div class="method-badge">
+                    Pipeline Engine: <b>{{ analysis.method_used }}</b>
+                </div>
+            </div>
+
+            <!-- Middle Column: Risk Percentage Circular Gauge -->
+            <div class="gauge-col text-center">
+                <div class="gauge-title">RISK SCORE PERCENTAGE</div>
+                <div class="gauge-wrapper">
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <circle class="gauge-bg" cx="60" cy="60" r="50" />
+                        <circle class="gauge-fill risk-fill-{{ analysis.risk_level|lower }}" cx="60" cy="60" r="50" 
+                                style="stroke-dashoffset: calc(314 - (314 * {{ analysis.risk_score }}) / 100);" />
+                    </svg>
+                    <div class="gauge-text">
+                        <span class="gauge-score">{{ analysis.risk_score }}%</span>
+                        <span class="gauge-max">RISK</span>
+                    </div>
+                </div>
+                <div class="risk-badge risk-{{ analysis.risk_level|lower }}">
+                    LEVEL: {{ analysis.risk_level }}
+                </div>
+            </div>
+
+            <!-- Right Column: Key Media Telemetry (Frames & Faces) -->
+            <div class="assessment-meta">
+                <div class="meta-row">
+                    <span class="m-title">Frames Analyzed:</span>
+                    <span class="m-val" style="font-family: var(--font-mono); font-weight: 700;">
+                        {% if analysis.details and analysis.details.frames_analyzed %}
+                            {{ analysis.details.frames_analyzed }} frame(s)
+                        {% elif analysis.details and analysis.details.analysis_details and analysis.details.analysis_details.frames_analyzed %}
+                            {{ analysis.details.analysis_details.frames_analyzed }} frame(s)
+                        {% else %}
+                            1 frame (Image)
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="m-title">Faces Detected:</span>
+                    <span class="m-val" style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan);">
+                        {{ analysis.face_count }} face(s)
+                    </span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="m-title">Suspicious Frames:</span>
+                    <span class="m-val" style="font-family: var(--font-mono); font-weight: 700; color: {% if analysis.details and analysis.details.suspicious_frame_count and analysis.details.suspicious_frame_count > 0 %}var(--risk-critical){% else %}var(--text-muted){% endif %};">
+                        {% if analysis.details and analysis.details.suspicious_frame_count is not none %}
+                            {{ analysis.details.suspicious_frame_count }} frame(s)
+                        {% elif analysis.details and analysis.details.analysis_details and analysis.details.analysis_details.suspicious_frame_count %}
+                            {{ analysis.details.analysis_details.suspicious_frame_count }} frame(s)
+                        {% else %}
+                            0 frame(s)
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="m-title">Identity Risk:</span>
+                    <span class="m-val text-{{ 'orange' if analysis.identity_risk == 'HIGH' else ('yellow' if analysis.identity_risk == 'MEDIUM' else 'green') }}">
+                        {{ analysis.identity_risk }}
+                    </span>
+                </div>
+
+                <div class="meta-actions" style="margin-top: 14px;">
+                    <a href="{{ url_for('download_report', evidence_id=analysis.evidence_id) }}" class="btn btn-primary btn-block">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download PDF Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forensic Breakdown Sections -->
+    <div class="report-sections-grid">
+        <!-- Section 1: Why Was This Flagged? Accordion -->
+        <div class="report-card">
+            <div class="card-header-toggle" id="whyFlaggedHeader">
+                <h3 class="card-title">
+                    <span class="icon text-cyan">🔍</span> Why Was This Flagged? (Forensic Rationale)
+                </h3>
+                <span class="toggle-arrow">&#9660;</span>
+            </div>
+            <div class="card-body-content" id="whyFlaggedBody">
+                <ul class="reason-list">
+                    {% for sig in analysis.signals %}
+                    <li class="reason-item impact-{{ sig.risk_impact|lower }}">
+                        <span class="impact-tag">{{ sig.risk_impact }}</span>
+                        <div class="reason-desc">
+                            <strong>{{ sig.signal_name }}:</strong> {{ sig.signal_value }}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Section 2: Face Forensics & Crop Gallery -->
+        {% if analysis.face_count > 0 %}
+        <div class="report-card">
+            <h3 class="card-title">
+                <span class="icon text-blue">👤</span> Face Forensics Panel ({{ analysis.face_count }} Face(s) Extracted)
+            </h3>
+            <div class="face-crops-grid">
+                {% for crop in analysis.face_crops %}
+                <div class="face-crop-card">
+                    <img src="{{ url_for('serve_upload', filename=crop) }}" alt="Extracted Face Crop" class="face-img">
+                    <div class="crop-label">Face #{{ loop.index }}</div>
+                    <div class="crop-status text-green">Analyzed</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section 3: Video Specific Telemetry -->
+        {% if analysis.media_type == 'video' and analysis.details and analysis.details.analysis_details %}
+        <div class="report-card">
+            <h3 class="card-title"><span class="icon text-cyan">🎬</span> Video Forensics & Frame Telemetry</h3>
+            <div class="video-metrics-grid">
+                <div class="v-metric">
+                    <span class="v-val">{{ analysis.details.analysis_details.frames_analyzed }}</span>
+                    <span class="v-lbl">Frames Analyzed</span>
+                </div>
+                <div class="v-metric">
+                    <span class="v-val">{{ analysis.face_count }}</span>
+                    <span class="v-lbl">Faces Tracked</span>
+                </div>
+                <div class="v-metric">
+                    <span class="v-val text-red">{{ analysis.details.analysis_details.suspicious_frame_count }}</span>
+                    <span class="v-lbl">Suspicious Frames</span>
+                </div>
+                <div class="v-metric">
+                    <span class="v-val">{{ analysis.details.analysis_details.avg_temporal_jitter }}</span>
+                    <span class="v-lbl">Avg Temporal Jitter</span>
+                </div>
+            </div>
+
+            {% if analysis.details.analysis_details.suspicious_frames %}
+            <h4 class="sub-title">Suspicious Frame Inspection</h4>
+            <div class="suspicious-frames-gallery">
+                {% for sf in analysis.details.analysis_details.suspicious_frames %}
+                <div class="sus-frame-card">
+                    <img src="{{ url_for('serve_upload', filename=sf.filename) }}" alt="Suspicious Frame" class="sus-img">
+                    <div class="sus-info">
+                        <span>Frame #{{ sf.frame_index }}</span>
+                        <span class="text-red">Anomaly: {{ sf.anomaly_score }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Section 4: Identity Impersonation Risk -->
+        <div class="report-card">
+            <h3 class="card-title"><span class="icon text-orange">🛡️</span> Identity Impersonation Risk Assessment</h3>
+            <div class="id-risk-box risk-border-{{ analysis.identity_risk|lower }}">
+                <div class="id-risk-header">
+                    <span>Target Identity Status:</span>
+                    <span class="badge-risk risk-{{ analysis.identity_risk|lower }}">{{ analysis.identity_risk }} IDENTITY RISK</span>
+                </div>
+                {% if analysis.details and analysis.details.target_identity %}
+                <p class="target-name">Target Context: <strong>"{{ analysis.details.target_identity }}"</strong></p>
+                {% endif %}
+                <ul class="bullet-reasons">
+                    {% if analysis.details and analysis.details.impersonation_reasons %}
+                        {% for r in analysis.details.impersonation_reasons %}
+                        <li>{{ r }}</li>
+                        {% endfor %}
+                    {% else %}
+                        <li>Standard baseline assessment completed.</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Section 5: Cryptographic Evidence Integrity -->
+        <div class="report-card">
+            <h3 class="card-title"><span class="icon text-green">🔒</span> Cryptographic Evidence Integrity (SHA-256)</h3>
+            <div class="hash-box">
+                <div class="hash-row">
+                    <span class="hash-label">SHA-256 Hash Digest:</span>
+                    <code class="hash-value">{{ analysis.sha256 }}</code>
+                </div>
+                <div class="hash-row">
+                    <span class="hash-label">Storage Path:</span>
+                    <span class="hash-path">uploads/{{ analysis.stored_filename }}</span>
+                </div>
+                <div class="hash-row">
+                    <span class="hash-label">Status:</span>
+                    <span class="text-green">✓ Immutable Evidence Record Sealed in SQLite Ledger</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: Recommended Actions -->
+        <div class="report-card">
+            <h3 class="card-title"><span class="icon text-blue">📋</span> Recommended Security Actions</h3>
+            <div class="recommendations-box">
+                <ul class="rec-list">
+                    <li><strong>Preserve original media:</strong> Keep the unedited file in secure storage without converting or re-encoding.</li>
+                    <li><strong>Chain of Custody:</strong> Reference Evidence ID <code>{{ analysis.evidence_id }}</code> and SHA-256 hash in legal/incident reporting.</li>
+                    <li><strong>Do not redistribute:</strong> Prevent further circulation of flagged identity-manipulated content.</li>
+                    <li><strong>Platform Abuse Reporting:</strong> Submit this report to relevant platform security teams for content moderation.</li>
+                    <li><strong>Cybercrime Assistance:</strong> Contact appropriate cybercrime / legal counsel if impersonation involves extortion or fraud.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleHeader = document.getElementById('whyFlaggedHeader');
+        const toggleBody = document.getElementById('whyFlaggedBody');
+        if (toggleHeader && toggleBody) {
+            toggleHeader.addEventListener('click', function() {
+                toggleBody.classList.toggle('hidden');
+            });
+        }
+    });
+</script>
+{% endblock %}

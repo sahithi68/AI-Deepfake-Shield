@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Report & Protect — DeepGuard{% endblock %}
+
+{% block content %}
+<div class="container page-shell">
+    <div class="page-header text-center">
+        <h1 class="page-title">Report &amp; Protect</h1>
+        <p class="page-subtitle">If the media is suspicious or likely manipulated, the safest action is to preserve evidence and limit circulation.</p>
+    </div>
+
+    <div class="two-column-grid">
+        <div class="info-card">
+            <h3>Protection Steps</h3>
+            <ul class="check-list">
+                <li>Do not share the video further.</li>
+                <li>Preserve the original file without editing or re-encoding.</li>
+                <li>Record the analysis ID, date, and SHA-256 file hash.</li>
+                <li>Store the file in a secure, access-controlled location.</li>
+                <li>Report manipulative or threatening media to the relevant platform and appropriate authorities if needed.</li>
+            </ul>
+        </div>
+
+        <div class="info-card warning-card">
+            <h3>Safety Warning</h3>
+            <p>Deepfake content can be used for blackmail, fraud, harassment, impersonation, and misinformation. The system never publishes or exposes uploaded media publicly.</p>
+            <p><strong>Recommendation:</strong> Keep the media private and preserve evidence for investigation.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}About & Architecture — DeepGuard{% endblock %}
+
+{% block content %}
+<div class="about-page container">
+    <div class="page-header text-center">
+        <h1 class="page-title">DeepGuard Technical Architecture</h1>
+        <p class="page-subtitle">Designed for Smart India Hackathon (SIH 2026) • Digital Media Forensics & Identity Shield</p>
+    </div>
+
+    <div class="about-grid">
+        <div class="about-card">
+            <h3>1. Multi-Modal Forensic Detection Pipeline</h3>
+            <p>DeepGuard integrates specialized computer vision and acoustic DSP algorithms to detect digital media tampering:</p>
+            <ul>
+                <li><strong>Error Level Analysis (ELA):</strong> Re-compresses images at fixed quality levels to identify compression grid anomalies and localized editing spikes.</li>
+                <li><strong>FFT Frequency Domain Spectrum:</strong> Computes 2D Discrete Fourier Transforms to expose high-frequency periodic grid patterns left by AI image generators (Diffusion models & GANs).</li>
+                <li><strong>Video Temporal Jitter:</strong> Measures frame-to-frame pixel histogram variance and tracks faces across sample frames to detect temporal splicing.</li>
+                <li><strong>Synthetic Audio / Voice Cloning:</strong> Extracts Pitch contour stability (F0), Zero Crossing Rates (ZCR), and spectral centroids to isolate neural speech synthesis artifacts.</li>
+            </ul>
+        </div>
+
+        <div class="about-card">
+            <h3>2. Dynamic Risk Engine & Severity Model</h3>
+            <p>Risk is evaluated continuously across a 0–100 numerical scale mapped into 4 security levels:</p>
+            <div class="risk-legend">
+                <div class="legend-item"><span class="pill-badge risk-low">0 - 29 LOW</span> Normal baseline media integrity.</div>
+                <div class="legend-item"><span class="pill-badge risk-medium">30 - 59 MEDIUM</span> Minor spectral or acoustic anomalies detected.</div>
+                <div class="legend-item"><span class="pill-badge risk-high">60 - 79 HIGH</span> Significant manipulation & face border inconsistency.</div>
+                <div class="legend-item"><span class="pill-badge risk-critical">80 - 100 CRITICAL</span> Definite synthetic media altering targeted identity.</div>
+            </div>
+        </div>
+
+        <div class="about-card">
+            <h3>3. Cryptographic Chain of Custody & Security</h3>
+            <ul>
+                <li><strong>SHA-256 Hashing:</strong> Every file receives a cryptographic checksum upon upload prior to analysis.</li>
+                <li><strong>Secure Upload Storage:</strong> Uploaded files are renamed with UUID entropy and validated against MIME type and size boundaries (max 50MB).</li>
+                <li><strong>Zero Execution Policy:</strong> Uploaded binary media is stored non-executable in isolated upload directories.</li>
+                <li><strong>SQLite Evidence Ledger:</strong> All evidence IDs (<code>DG-2026-XXXX</code>) and diagnostic signals are immutably logged for legal auditability.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
